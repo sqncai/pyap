@@ -423,6 +423,7 @@ still finding correct matches in full_address
             True,
         ),
         ("3264 Mainway Burlington L7M 1A7 Ontario, Canada", True),
+        ("3264 Mainway Burlington\n L7M 1A7 Ontario\n Canada", True),
     ],
 )
 def test_full_address_positive(input, expected):

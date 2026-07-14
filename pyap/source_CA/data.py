@@ -16,6 +16,10 @@
 
 import re
 
+space_div = r"(?:[\ ,]{1,2}|$)"
+
+part_div = r"(?:[\,\s]{0,3}|$)" # allows for line breaks
+
 """ Numerals from one to nine
 Note: here and below we use syntax like '[Oo][Nn][Ee]'
 instead of '(one)(?i)' to match 'One' or 'oNe' because
@@ -92,7 +96,7 @@ street_number = r"""(?<![\.0-9])(?P<street_number>
                         )
                         |
                         # 45
-                        (?:\d{from_to}(?=[\ ,]))
+                        (?:\d{from_to}(?={space_div}))
                     )
                 """.format(
     thousand=thousand,
@@ -100,6 +104,7 @@ street_number = r"""(?<![\.0-9])(?P<street_number>
     zero_to_nine=zero_to_nine,
     ten_to_ninety=ten_to_ninety,
     from_to="{1,5}",
+    space_div=space_div,
 )
 
 """
@@ -116,30 +121,30 @@ post_direction = r"""
                     (?P<post_direction>
                         (?:
                             # English
-                            [Nn][Oo][Rr][Tt][Hh]{d}|
-                            [Ss][Oo][Uu][Tt][Hh]{d}|
-                            [Ee][Aa][Ss][Tt]{d}|
-                            [Ww][Ee][Ss][Tt]{d}|
-                            [Nn][Oo][Rr][Tt][Hh][Ee][Aa][Ss][Tt]{d}|
-                            [Nn][Oo][Rr][Tt][Hh][Ww][Ee][Ss][Tt]{d}|
-                            [Ss][Oo][Uu][Tt][Hh][Ee][Aa][Ss][Tt]{d}|
-                            [Ss][Oo][Uu][Tt][Hh][Ww][Ee][Ss][Tt]{d}|
+                            [Nn][Oo][Rr][Tt][Hh]{space_div}|
+                            [Ss][Oo][Uu][Tt][Hh]{space_div}|
+                            [Ee][Aa][Ss][Tt]{space_div}|
+                            [Ww][Ee][Ss][Tt]{space_div}|
+                            [Nn][Oo][Rr][Tt][Hh][Ee][Aa][Ss][Tt]{space_div}|
+                            [Nn][Oo][Rr][Tt][Hh][Ww][Ee][Ss][Tt]{space_div}|
+                            [Ss][Oo][Uu][Tt][Hh][Ee][Aa][Ss][Tt]{space_div}|
+                            [Ss][Oo][Uu][Tt][Hh][Ww][Ee][Ss][Tt]{space_div}|
                             # French
-                            [Ee][Ss][Tt]{d}|
-                            [Nn][Oo][Rr][Dd]{d}|
-                            [Nn][Oo][Rr][Dd]\-[Ee][Ss][Tt]{d}|
-                            [Nn][Oo][Rr][Dd]\-[Oo][Uu][Ee][Ss][Tt]{d}|
-                            [Ss][Uu][Dd]{d}|
-                            [Ss][Uu][Dd]\-[Ee][Ss][Tt]{d}|
-                            [Ss][Uu][Dd]\-[Oo][Uu][Ee][Ss][Tt]{d}|
-                            [Oo][Uu][Ee][Ss][Tt]{d}
+                            [Ee][Ss][Tt]{space_div}|
+                            [Nn][Oo][Rr][Dd]{space_div}|
+                            [Nn][Oo][Rr][Dd]\-[Ee][Ss][Tt]{space_div}|
+                            [Nn][Oo][Rr][Dd]\-[Oo][Uu][Ee][Ss][Tt]{space_div}|
+                            [Ss][Uu][Dd]{space_div}|
+                            [Ss][Uu][Dd]\-[Ee][Ss][Tt]{space_div}|
+                            [Ss][Uu][Dd]\-[Oo][Uu][Ee][Ss][Tt]{space_div}|
+                            [Oo][Uu][Ee][Ss][Tt]{space_div}
                         )
                         |
                         (?:
                             # English
-                            NW{d}|NE{d}|SW{d}|SE{d}|
+                            NW{space_div}|NE{space_div}|SW{space_div}|SE{space_div}|
                             # French (missing above)
-                            NO{d}|SO{d}
+                            NO{space_div}|SO{space_div}
                         )
                         |
                         (?:
@@ -150,7 +155,7 @@ post_direction = r"""
                         )
                     )
                 """.format(
-    d="[\ ,]"
+    space_div=space_div
 )
 
 # Regexp for matching street type
@@ -309,7 +314,7 @@ street_type = r"""
                 [Rr][Oo][Uu][Tt][Ee]\ [A-Za-z0-9]+[\)\ \,]{route_symbols}
             )?
             """.format(
-    div="[\.\ ,]{0,2}", route_symbols="{0,3}"
+    div="[\.\ ,]{0,2}", route_symbols="{0,3}" # not space_div, needs to include period for abbreviations like "Ave."
 )
 
 floor = r"""
@@ -405,7 +410,7 @@ street_type_b = re.sub("<([a-z\_]+)>", r"<\1_b>", street_type)
 po_box_b = re.sub("<([a-z\_]+)>", r"<\1_b>", po_box)
 post_direction_b = re.sub("<([a-z\_]+)>", r"<\1_b>", post_direction)
 
-po_box_positive_lookahead = r"""
+po_box_positive_lookahead = rf"""
             (?=
                 # English - PO Box 123
                 (?:[Pp]\.?\ ?[Oo]\.?\ [Bb][Oo][Xx]\ \d+)
@@ -422,7 +427,7 @@ po_box_positive_lookahead = r"""
                 # C.P. 123
                 (?:[Cc]\.[Pp]\.\ \d+)
                 |
-                (?:[\ \,])
+                (?:{space_div})
             )
         """
 
@@ -479,7 +484,7 @@ full_street = r"""
     po_box=po_box,
     po_box_b=po_box_b,
     po_box_positive_lookahead=po_box_positive_lookahead,
-    div="[\ ,]{1,2}",
+    div=space_div,
 )
 
 # region1 here is actually a "province"
@@ -528,10 +533,10 @@ region1 = r"""
         )
         """
 
-city = r"""
+city = rf"""
         (?P<city>
-            (?<=[\, ])[A-z]{1}(?![0-9]) # city second char should not be number
-            [\w\ \-\'\.]{2,20}?(?=[\, ])
+            (?<=[\, \n])[A-z]{{1}}(?![0-9]) # city second char should not be number
+            [\w\ \-\'\.]{{2,20}}?(?={part_div})
         )
         """
 
@@ -569,7 +574,7 @@ full_address = r"""
                 )
                 """.format(
     full_street=full_street,
-    div="[\, ]{,2}",
+    div=part_div,
     city=city,
     region1=region1,
     country=country,
